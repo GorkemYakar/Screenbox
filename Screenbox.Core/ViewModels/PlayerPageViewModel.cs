@@ -436,9 +436,9 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
     /// <remarks>
     /// The following keys determine the volume delta:
     /// <list type="bullet">
-    /// <item><description><see cref="VirtualKey.Add"/>, (<see cref="VirtualKey"/>)0xBB (VK_OEM_PLUS),
+    /// <item><description>(<see cref="VirtualKey"/>)0xBB (VK_OEM_PLUS)
     /// or <see cref="VirtualKey.Up"/> (when player is visible): Increase volume by <c>5</c>.</description></item>
-    /// <item><description><see cref="VirtualKey.Subtract"/>, (<see cref="VirtualKey"/>)0xBD (VK_OEM_MINUS),
+    /// <item><description>(<see cref="VirtualKey"/>)0xBD (VK_OEM_MINUS)
     /// or <see cref="VirtualKey.Down"/> (when player is visible): Decrease volume by <c>5</c>.</description></item>
     /// </list>
     /// </remarks>
@@ -451,8 +451,8 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
         bool isPlayerVisible = PlayerVisibility == PlayerVisibilityState.Visible;
         int delta = key switch
         {
-            VK_OEM_PLUS or VirtualKey.Add => 5,
-            VK_OEM_MINUS or VirtualKey.Subtract => -5,
+            VK_OEM_PLUS => 5,
+            VK_OEM_MINUS => -5,
             VirtualKey.Up when isPlayerVisible => 5,
             VirtualKey.Down when isPlayerVisible => -5,
             _ => 0,
@@ -570,10 +570,12 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
     /// </summary>
     /// <remarks>
     /// <para>Requires <see cref="PlayerVisibility"/> to be <see cref="PlayerVisibilityState.Visible"/>.</para>
-    /// The following keys, in combination with the <see cref="VirtualKeyModifiers.Shift"/> modifier, determine the change:
+    /// The following keys determine the change:
     /// <list type="bullet">
-    /// <item><description>(<see cref="VirtualKey"/>)0xBE (VK_OEM_PERIOD): Increase playback rate by 0.25x.</description></item>
-    /// <item><description>(<see cref="VirtualKey"/>)0xBC (VK_OEM_COMMA): Decrease playback rate by 0.25x.</description></item>
+    /// <item><description>(<see cref="VirtualKey"/>)0xBE (VK_OEM_PERIOD) with <see cref="VirtualKeyModifiers.Shift"/>
+    /// or <see cref="VirtualKey.Add"/> (Numpad +): Increase playback rate by 0.25x.</description></item>
+    /// <item><description>(<see cref="VirtualKey"/>)0xBC (VK_OEM_COMMA) with <see cref="VirtualKeyModifiers.Shift"/>
+    /// or <see cref="VirtualKey.Subtract"/> (Numpad -): Decrease playback rate by 0.25x.</description></item>
     /// </list>
     /// The playback rate is clamped between 0.25x and 4x.
     /// </remarks>
@@ -584,14 +586,13 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
         const double PlaybackRateStep = 0.25;
 
         if (MediaPlayer is null ||
-            modifiers != VirtualKeyModifiers.Shift ||
             PlayerVisibility != PlayerVisibilityState.Visible)
             return;
 
-        double delta = key switch
+        double delta = (key, modifiers) switch
         {
-            VK_OEM_PERIOD => PlaybackRateStep,  // Shift + . (">")
-            VK_OEM_COMMA => -PlaybackRateStep,  // Shift + , ("<")
+            (VK_OEM_PERIOD, VirtualKeyModifiers.Shift) or (VirtualKey.Add, VirtualKeyModifiers.None) => PlaybackRateStep,
+            (VK_OEM_COMMA, VirtualKeyModifiers.Shift) or (VirtualKey.Subtract, VirtualKeyModifiers.None) => -PlaybackRateStep,
             _ => 0.0,
         };
 

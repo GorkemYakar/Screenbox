@@ -510,8 +510,12 @@ public sealed partial class PlayerPage : Page
         args.Handled = true;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(TextBox))]
     private void PlaybackRateKeyboardAccelerator_OnInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (FocusManager.GetFocusedElement() is TextBox)
+            return;
+
         ViewModel.HandlePlaybackRateToggleKey(args.KeyboardAccelerator.Key, args.KeyboardAccelerator.Modifiers);
         args.Handled = true;
     }
